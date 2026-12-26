@@ -31,8 +31,6 @@ private:
   unsigned m_FirstAccessiblePipeLogicalKeyNumber;
   unsigned m_NumberOfAccessiblePipes;
 
-  bool IsForEffects() const;
-
   void SetRankKeyState(unsigned keyIndex, unsigned velocity);
   void OnDrawstopStateChanged(bool on) override;
 
@@ -46,6 +44,13 @@ public:
     int firstMidiNoteNumber,
     GOMidiObjectContext *pContext);
   GORank *GetRank(unsigned index);
+  /** @return the number of ranks this stop plays, for GetRank() */
+  unsigned GetRankCount() const { return m_RankInfo.size(); }
+  /**
+   * @return whether the stop has a single pipe that sounds as long as the stop
+   *   is on (e.g. a blower noise), so the manual keys do not play it
+   */
+  bool IsForEffects() const;
   void Load(GOConfigReader &cfg, const wxString &group) override;
 
   /**

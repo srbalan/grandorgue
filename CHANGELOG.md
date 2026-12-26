@@ -1,3 +1,4 @@
+- Added the Play screen that shows the stops, couplers, swells, combinations and keyboard of the whole organ in one window and tells why the organ is silent
 - Added the "Tremulants" tab to the Organ Settings dialog for changing the parameters of the built-in tremulants on the fly https://github.com/GrandOrgue/grandorgue/issues/709
 - Added automatic connection of configured MIDI devices that appear after GrandOrgue startup
 - Added a Save button to the Organ settings dialog https://github.com/GrandOrgue/grandorgue/issues/2389

@@ -685,6 +685,66 @@ used for recording, all recorded stop changes are silently <emphasis
         </indexterm>
         <para>
 GrandOrgue provides additional panels. Some are predefined and contain fixed functions (crescendo, couplers, generals and divisionals). The organ definition can also ship organ specific panels.</para>
+        <sect3 id="play-screen">
+          <title>Play screen</title>
+          <indexterm><primary>Play screen</primary></indexterm>
+          <figure>
+            <title>Play screen</title>
+            <mediaobject>
+              <imageobject>
+                <imagedata fileref="images/play_screen.png" />
+              </imageobject>
+            </mediaobject>
+          </figure>
+          <para>
+            Opens a window with everything that is needed for playing. It has
+            the same look for all organs and it does not replace the panels of
+            the organ: both may be open at the same time and they always show
+            the same state. GrandOrgue remembers with the organ settings if the
+            window was open.
+          </para>
+          <itemizedlist>
+            <listitem><para>
+              The top line shows the connected MIDI keyboards, the sound output
+              and the <link linkend="volumecontrol">volume</link>.
+              <emphasis>Stop all sound</emphasis> does the same as the
+              <link linkend="panicButton">Panic button</link>.
+            </para></listitem>
+            <listitem><para>
+              The status below it shows the keys being played. If the organ is
+              silent, it says why (no sound output, zero volume or no stops on)
+              and offers a button that corrects it.
+            </para></listitem>
+            <listitem><para>
+              Every manual has its own column with the stops, the swells, the
+              couplers and the tremulants. The names of the reeds are red.
+              <emphasis>Clear</emphasis> turns off all stops, couplers and
+              tremulants of the manual.
+            </para></listitem>
+            <listitem><para>
+              The keyboard shows one manual. It follows the manual being played,
+              and another one may be selected with the tabs above it. Clicking
+              a key holds it until the next click.
+              <emphasis>Set up keyboard</emphasis> opens the MIDI settings of
+              the manual.
+            </para></listitem>
+            <listitem><para>
+              <emphasis>Presets</emphasis> are the combinations that the organ
+              has its own buttons for. <emphasis>My combinations</emphasis> are
+              the first ten generals of the current bank. Click
+              <emphasis>Save stops</emphasis> and then a number for storing the
+              current stops there. A dashed circle means an empty combination.
+            </para></listitem>
+            <listitem><para>
+              <emphasis>Transpose</emphasis> does the same as the
+              <link linkend="transposer">transposer</link> of the toolbar.
+            </para></listitem>
+          </itemizedlist>
+          <para>
+            Right click on a stop, a coupler, a swell, a combination or the
+            keyboard opens its MIDI settings.
+          </para>
+        </sect3>
       </sect2>
       <sect2>
         <title>Help Menu</title>

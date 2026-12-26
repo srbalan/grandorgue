@@ -86,6 +86,10 @@ public:
     GOConfigReader &cfg, const wxString &group, const wxString &name) override;
 
   void Load(GOConfigReader &cfg, const wxString &group) override;
+  /** @return the drawstops whose state is calculated from this one */
+  const std::vector<GODrawstop *> &GetControlledDrawstops() const {
+    return m_ControlledDrawstops;
+  }
   void RegisterControlled(GODrawstop *sw);
   void UnRegisterControlled(GODrawstop *sw);
   virtual void SetButtonState(bool on) override;

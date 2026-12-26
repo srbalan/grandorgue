@@ -5,6 +5,7 @@ set(go_tests
     gui/GOTestGUIDisplayMetrics.cpp
     gui/GOTestGUILayoutEngine.cpp
     gui/GOTestOrganSettingsTremulantsTab.cpp
+    gui/play/GOTestPlayModel.cpp
     loader/GOTestOrganReader.cpp
     midi/GOTestMidiEvent.cpp
     midi/GOTestMidiPlayerContent.cpp

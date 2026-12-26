@@ -157,6 +157,12 @@ public:
   unsigned GetLogicalKeyCount();
   void AllNotesOff();
   bool IsKeyDown(unsigned midiNoteNumber);
+  /**
+   * @return whether some key of this manual is pressed itself, from MIDI or
+   *   from the GUI. Unlike IsKeyDown(), it ignores the keys that are down only
+   *   because of a coupler
+   */
+  bool IsAnyKeyPressed() const;
 
   unsigned GetStopCount() const { return m_stops.size(); };
   GOStop *GetStop(unsigned index);

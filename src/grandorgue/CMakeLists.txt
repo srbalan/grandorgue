@@ -136,6 +136,9 @@ gui/panels/GOGUIPanel.cpp
 gui/panels/GOGUIPanelWidget.cpp
 gui/panels/GOGUIRecorderPanel.cpp
 gui/panels/GOGUISequencerPanel.cpp
+gui/play/GOPlayCanvas.cpp
+gui/play/GOPlayModel.cpp
+gui/play/GOPlayWindow.cpp
 gui/size/GOSizeKeeper.cpp
 gui/wxcontrols/GOAudioGauge.cpp
 gui/wxcontrols/GOGrid.cpp

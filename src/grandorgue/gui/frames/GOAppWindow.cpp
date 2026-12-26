@@ -101,6 +101,7 @@ EVT_MENU(ID_FILE_CACHE_DELETE, GOAppWindow::OnCacheDelete)
 EVT_MENU(ID_ORGAN_EDIT, GOAppWindow::OnOrganSettings)
 EVT_MENU(ID_MIDI_LIST, GOAppWindow::OnMidiList)
 EVT_MENU(ID_STOPS, GOAppWindow::OnStops)
+EVT_MENU(ID_PLAY_SCREEN, GOAppWindow::OnPlayScreen)
 EVT_MENU(ID_MIDI_MONITOR, GOAppWindow::OnMidiMonitor)
 EVT_MENU(ID_AUDIO_PANIC, GOAppWindow::OnAudioPanic)
 EVT_MENU(ID_AUDIO_MEMSET, GOAppWindow::OnAudioMemset)
@@ -722,6 +723,12 @@ void GOAppWindow::UpdatePanelMenu() {
     m_panel_menu->Destroy(
       m_panel_menu->FindItemByPosition(m_panel_menu->GetMenuItemCount() - 1));
 
+  if (mp_organ) {
+    m_panel_menu->AppendCheckItem(ID_PLAY_SCREEN, _("Play screen"))
+      ->Check(mp_organ->IsPlayScreenOpen());
+    m_panel_menu->AppendSeparator();
+  }
+
   for (unsigned i = 0; i < panelcount; i++) {
     GOGUIPanel *panel = mp_organ->GetPanel(i);
     wxMenu *menu = NULL;
@@ -865,6 +872,8 @@ void GOAppWindow::OnUpdateLoaded(wxUpdateUIEvent &event) {
       mp_organ && mp_organ->WindowExists(GOGuiOrgan::MIDI_LIST, NULL));
   else if (event.GetId() == ID_STOPS)
     event.Check(mp_organ && mp_organ->WindowExists(GOGuiOrgan::STOPS, NULL));
+  else if (event.GetId() == ID_PLAY_SCREEN)
+    event.Check(mp_organ && mp_organ->IsPlayScreenOpen());
   else if (event.GetId() == ID_MIDI_LIST)
     event.Check(m_MidiMonitor);
 
@@ -1218,7 +1227,11 @@ void GOAppWindow::OnSettings(wxCommandEvent &event) {
   SettingsReasons *const pReasons = (SettingsReasons *)event.GetClientData();
   GOSettingsDialog dialog(
     this, r_config, r_SoundSystem, r_MidiSystem, pReasons);
+  // The sender may ask for a certain page
+  const wxString pageName = event.GetString();
 
+  if (!pageName.IsEmpty())
+    dialog.NavigateToTab(pageName);
   if (dialog.ShowModal() == wxID_OK) {
     GOArchiveManager manager(r_config, r_config.OrganCachePath());
     manager.RegisterPackageDirectory(r_config.OrganPackagePath());
@@ -1296,6 +1309,11 @@ void GOAppWindow::OnMidiList(wxCommandEvent &event) {
 void GOAppWindow::OnStops(wxCommandEvent &event) {
   if (mp_organ)
     mp_organ->ShowStops();
+}
+
+void GOAppWindow::OnPlayScreen(wxCommandEvent &event) {
+  if (mp_organ)
+    mp_organ->ShowPlayScreen();
 }
 
 void GOAppWindow::OnHelp(wxCommandEvent &event) {

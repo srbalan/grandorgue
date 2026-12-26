@@ -27,6 +27,7 @@
 #include "testing/gui/GOTestGUIDisplayMetrics.h"
 #include "testing/gui/GOTestGUILayoutEngine.h"
 #include "testing/gui/GOTestOrganSettingsTremulantsTab.h"
+#include "testing/gui/play/GOTestPlayModel.h"
 #include "testing/loader/GOTestOrganReader.h"
 #include "testing/midi/GOTestMidiEvent.h"
 #include "testing/midi/GOTestMidiPlayerContent.h"
@@ -264,6 +265,7 @@ int main(int argc, char *argv[]) {
   GOTestWave testWave;
   GOTestGUIDisplayMetrics testGUIDisplayMetrics;
   GOTestGUILayoutEngine testGUILayoutEngine;
+  GOTestPlayModel testPlayModel;
   GOTestOrganSettingsTremulantsTab testOrganSettingsTremulantsTab;
   GOTestOrganReader testOrganReader;
   GOTestOrganController testOrganController;

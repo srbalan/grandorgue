@@ -444,8 +444,8 @@ void GOCoupler::RefreshState() {
   }
 }
 
-bool GOCoupler::IsIntermanual() {
+bool GOCoupler::IsIntermanual() const {
   return m_SourceManual != m_DestinationManual;
 }
 
-bool GOCoupler::IsUnisonOff() { return m_UnisonOff; }
+bool GOCoupler::IsUnisonOff() const { return m_UnisonOff; }

@@ -129,6 +129,14 @@ private:
    * via RegisterSaveableObject(), so SaveOrganGui() writes it explicitly. */
   GOSizeKeeper m_StopWindowSizeKeeper;
 
+  /** Saved position/size of the Play screen, for the currently loaded organ's
+   * CMB. Saved in the same way as m_StopWindowSizeKeeper. */
+  GOSizeKeeper m_PlayWindowSizeKeeper;
+
+  /** Whether the Play screen was open when the state was saved last time, so
+   * LoadOrgan() opens it again. */
+  bool m_IsPlayWindowToOpen = false;
+
   /*
    * lifecycle-hook bodies, in Controller's OnLoad/BeforeSave/OnSave/OnClear
    * order, then CloseOrgan() (wraps the Clear chain, called from
@@ -137,8 +145,8 @@ private:
 
   /**
    * Loads GUI-only data (panels, panel creators, image cache, main-window
-   * data, stop-window size) for the currently-loading organ. Called from
-   * Controller::OnLoad().
+   * data, stop-window and Play screen sizes) for the currently-loading organ.
+   * Called from Controller::OnLoad().
    * @param cfg the config reader for the ODF/CMB currently being loaded
    */
   void LoadOrganGui(GOConfigReader &cfg);
@@ -153,8 +161,8 @@ private:
 
   /**
    * Saves GUI-only data with no auto-save path of its own (currently just
-   * the stop window's size - see the note on RegisterSaveableObject()
-   * below). Called from Controller::OnSave().
+   * the state of the stop window and of the Play screen - see the note on
+   * RegisterSaveableObject() below). Called from Controller::OnSave().
    * @param cfg the config writer Save() is assembling
    */
   void SaveOrganGui(GOConfigWriter &cfg);
@@ -233,6 +241,9 @@ public:
    * organ */
   GOSizeKeeper &GetStopWindowSizeKeeper() { return m_StopWindowSizeKeeper; }
 
+  /** @return whether the Play screen is open now */
+  bool IsPlayScreenOpen() { return WindowExists(PLAY_SCREEN, this); }
+
   /*
    * lifecycle methods
    */
@@ -270,6 +281,8 @@ public:
   void ShowOrganSettingsDialog();
   void ShowMidiList();
   void ShowStops();
+  /** Opens the Play screen or raises it if it is already open */
+  void ShowPlayScreen();
 
   /**
    * @param obj the MIDI object whose settings dialog to show
