@@ -28,9 +28,7 @@ GOPlayWindow::GOPlayWindow(
   GOMidiSystem &midiSystem,
   GOSizeKeeper &sizeKeeper)
   : wxFrame(
-      nullptr,
-      wxID_ANY,
-      wxString::Format(_("Play - %s"), organ.GetOrganName())),
+    nullptr, wxID_ANY, wxString::Format(_("Play - %s"), organ.GetOrganName())),
     GODocumentView(&guiOrgan, this),
     r_SizeKeeper(sizeKeeper),
     p_canvas(new GOPlayCanvas(this, guiOrgan, organ, midiSystem)) {

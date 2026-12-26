@@ -133,11 +133,11 @@ GOPlayCanvas::GOPlayCanvas(
   GOOrganController &organ,
   GOMidiSystem &midiSystem)
   : wxScrolledCanvas(
-      parent,
-      wxID_ANY,
-      wxDefaultPosition,
-      wxDefaultSize,
-      wxVSCROLL | wxWANTS_CHARS),
+    parent,
+    wxID_ANY,
+    wxDefaultPosition,
+    wxDefaultSize,
+    wxVSCROLL | wxWANTS_CHARS),
     r_GuiOrgan(guiOrgan),
     r_MidiSystem(midiSystem),
     p_organ(&organ),
