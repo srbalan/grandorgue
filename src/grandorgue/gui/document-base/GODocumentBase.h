@@ -14,7 +14,14 @@ class GODocumentView;
 
 class GODocumentBase {
 public:
-  enum WindowType { ORGAN_DIALOG, MIDI_EVENT, MIDI_LIST, STOPS, PANEL };
+  enum WindowType {
+    ORGAN_DIALOG,
+    MIDI_EVENT,
+    MIDI_LIST,
+    STOPS,
+    PLAY_SCREEN,
+    PANEL
+  };
 
 private:
   typedef struct {
@@ -28,6 +35,11 @@ private:
 protected:
   void SyncState();
   void CloseWindows();
+  /**
+   * Closes all the windows of one type
+   * @param type the type of the windows to close
+   */
+  void CloseWindows(WindowType type);
 
 public:
   GODocumentBase();

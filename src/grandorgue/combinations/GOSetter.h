@@ -362,6 +362,12 @@ public:
   void ToggleSetter();
   void SetterActive(bool on);
 
+  /**
+   * @param generalI the 0-based position of the general in the current bank
+   * @return whether nothing has been stored in that general of the setter
+   */
+  bool IsGeneralEmpty(unsigned generalI) const;
+
   /*
    * Activate cmb
    * If the crescendo in add mode then not to disable stops that are present in

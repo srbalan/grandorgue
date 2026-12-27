@@ -1,6 +1,6 @@
 /*
  * Copyright 2006 Milan Digital Audio LLC
- * Copyright 2009-2025 GrandOrgue contributors (see AUTHORS)
+ * Copyright 2009-2026 GrandOrgue contributors (see AUTHORS)
  * License GPL-2.0 or later
  * (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
  */
@@ -86,6 +86,10 @@ public:
     GOConfigReader &cfg, const wxString &group, const wxString &name) override;
 
   void Load(GOConfigReader &cfg, const wxString &group) override;
+  /** @return the drawstops whose state is calculated from this one */
+  const std::vector<GODrawstop *> &GetControlledDrawstops() const {
+    return m_ControlledDrawstops;
+  }
   void RegisterControlled(GODrawstop *sw);
   void UnRegisterControlled(GODrawstop *sw);
   virtual void SetButtonState(bool on) override;

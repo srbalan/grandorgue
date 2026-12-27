@@ -7,6 +7,8 @@
 
 #include "GOManual.h"
 
+#include <algorithm>
+
 #include <wx/intl.h>
 
 #include "combinations/control/GODivisionalButtonControl.h"
@@ -466,6 +468,13 @@ bool GOManual::IsKeyDown(unsigned midiNoteNumber) {
            [midiNoteNumber - m_first_accessible_key_midi_note_nb
             + m_first_accessible_logical_key_nb - 1]
     > 0;
+}
+
+bool GOManual::IsAnyKeyPressed() const {
+  return std::any_of(
+    m_KeyVelocity.begin(), m_KeyVelocity.end(), [](unsigned velocity) {
+      return velocity > 0;
+    });
 }
 
 bool GOManual::IsDisplayed() { return m_displayed; }

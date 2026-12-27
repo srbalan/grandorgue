@@ -8,6 +8,7 @@
 #include "GOSetter.h"
 
 #include <algorithm>
+#include <cassert>
 #include <iomanip>
 #include <sstream>
 #include <string>
@@ -1563,6 +1564,12 @@ void GOSetter::SetterActive(bool on) {
 }
 
 void GOSetter::ToggleSetter() { m_buttons[ID_SETTER_SET]->Push(); }
+
+bool GOSetter::IsGeneralEmpty(unsigned generalI) const {
+  assert(generalI < GENERALS);
+
+  return m_general[generalI + m_bank * GENERALS]->IsEmpty();
+}
 
 void GOSetter::UpdateAllButtonsLight(
   GOButtonControl *buttonToLight, int manualIndexOnlyFor) {

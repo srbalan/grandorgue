@@ -53,6 +53,19 @@ void GODocumentBase::SyncState() {
       m_Windows[i].window->SyncState();
 }
 
+void GODocumentBase::CloseWindows(WindowType type) {
+  std::vector<GODocumentView *> mpViews;
+
+  // RemoveView() must not be called for a registered window
+  for (const WindowInfo &info : m_Windows)
+    if (info.type == type)
+      mpViews.push_back(info.window);
+  std::erase_if(
+    m_Windows, [type](const WindowInfo &info) { return info.type == type; });
+  for (GODocumentView *pView : mpViews)
+    pView->RemoveView();
+}
+
 void GODocumentBase::CloseWindows() {
   while (m_Windows.size() > 0) {
     GODocumentView *wnd = m_Windows[0].window;

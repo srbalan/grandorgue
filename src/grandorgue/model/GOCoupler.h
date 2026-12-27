@@ -1,6 +1,6 @@
 /*
  * Copyright 2006 Milan Digital Audio LLC
- * Copyright 2009-2025 GrandOrgue contributors (see AUTHORS)
+ * Copyright 2009-2026 GrandOrgue contributors (see AUTHORS)
  * License GPL-2.0 or later
  * (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
  */
@@ -89,8 +89,14 @@ public:
     unsigned note,
     const std::vector<unsigned> &velocities,
     const std::vector<GOCoupler *> &couplers);
-  bool IsIntermanual();
-  bool IsUnisonOff();
+  /** @return the index in the organ model of the manual that this coupler
+   * plays */
+  unsigned GetDestinationManual() const { return m_DestinationManual; }
+  /** @return the distance in semitones from the pressed key to the key that
+   * this coupler plays */
+  int GetDestinationKeyshift() const { return m_DestinationKeyshift; }
+  bool IsIntermanual() const;
+  bool IsUnisonOff() const;
 };
 
 #endif

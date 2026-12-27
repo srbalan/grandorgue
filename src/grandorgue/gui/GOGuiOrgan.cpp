@@ -10,6 +10,8 @@
 #include <wx/app.h>
 
 #include "config/GOConfig.h"
+#include "config/GOConfigReader.h"
+#include "config/GOConfigWriter.h"
 #include "document-base/GODocumentView.h"
 #include "frames/GOAppWindow.h"
 #include "gui/dialogs/GOMidiObjectstDialog.h"
@@ -28,6 +30,7 @@
 #include "gui/panels/GOGUIPanelView.h"
 #include "gui/panels/GOGUIRecorderPanel.h"
 #include "gui/panels/GOGUISequencerPanel.h"
+#include "gui/play/GOPlayWindow.h"
 #include "gui/size/GOResizable.h"
 #include "loader/GOProgressMonitor.h"
 #include "midi/GOMidiSystem.h"
@@ -39,6 +42,8 @@
 #include "go_ids.h"
 
 static const wxString WX_ORGAN = wxT("Organ");
+static const wxString WX_PLAY_SCREEN = wxT("PlayScreen");
+static const wxString WX_WINDOW_DISPLAYED = wxT("WindowDisplayed");
 
 GOGuiOrgan::GOGuiOrgan(
   GOResizable *pMainWindow, GOConfig &config, GOMidiSystem &midi)
@@ -99,6 +104,9 @@ void GOGuiOrgan::LoadOrganGui(GOConfigReader &cfg) {
   }
 
   m_StopWindowSizeKeeper.Load(cfg, wxT("Stops"));
+  m_PlayWindowSizeKeeper.Load(cfg, WX_PLAY_SCREEN);
+  m_IsPlayWindowToOpen = cfg.ReadBoolean(
+    CMBSetting, WX_PLAY_SCREEN, WX_WINDOW_DISPLAYED, false, false);
 
   for (GOGUIPanelCreator *pPanelCreator : m_PanelCreators)
     pPanelCreator->CreatePanels(cfg);
@@ -108,10 +116,14 @@ void GOGuiOrgan::LoadOrganGui(GOConfigReader &cfg) {
 }
 
 void GOGuiOrgan::SyncState() {
-  if (p_MainWindow)
-    mp_MainWindowData->SetWindowRect(p_MainWindow->GetPosSize());
-  for (GOGUIPanel *pPanel : m_panels)
-    pPanel->SetInitialOpenWindow(false);
+  // Keep the state of the hidden windows
+  if (!m_IsPlayScreenOnly) {
+    if (p_MainWindow)
+      mp_MainWindowData->SetWindowRect(p_MainWindow->GetPosSize());
+    for (GOGUIPanel *pPanel : m_panels)
+      pPanel->SetInitialOpenWindow(false);
+  }
+  m_IsPlayWindowToOpen = IsPlayScreenOpen();
   GODocumentBase::SyncState();
 }
 
@@ -124,6 +136,8 @@ void GOGuiOrgan::SyncGainSpin(int gain) {
 
 void GOGuiOrgan::SaveOrganGui(GOConfigWriter &cfg) {
   m_StopWindowSizeKeeper.Save(cfg);
+  m_PlayWindowSizeKeeper.Save(cfg);
+  cfg.WriteBoolean(WX_PLAY_SCREEN, WX_WINDOW_DISPLAYED, m_IsPlayWindowToOpen);
 }
 
 void GOGuiOrgan::ClearOrganGui() {
@@ -193,9 +207,11 @@ GOOrganController *GOGuiOrgan::LoadOrgan(
     event.SetString(mp_controller->GetOrganName());
     wxTheApp->GetTopWindow()->GetEventHandler()->AddPendingEvent(event);
 
-    for (unsigned i = 0; i < GetPanelCount(); i++)
-      if (GetPanel(i)->InitialOpenWindow())
-        ShowPanel(i);
+    m_IsPlayScreenOnly = cfg.IsToShowPlayScreenOnly();
+    if (!m_IsPlayScreenOnly)
+      ShowInitialPanels();
+    if (m_IsPlayWindowToOpen || m_IsPlayScreenOnly)
+      ShowPlayScreen();
 
     const GOLogicalRect &mRect(GetMainWindowData()->GetWindowRect());
 
@@ -235,6 +251,12 @@ void GOGuiOrgan::ShowPanel(unsigned id) {
   }
 }
 
+void GOGuiOrgan::ShowInitialPanels() {
+  for (unsigned n = GetPanelCount(), i = 0; i < n; i++)
+    if (GetPanel(i)->InitialOpenWindow())
+      ShowPanel(i);
+}
+
 void GOGuiOrgan::ShowOrganSettingsDialog() {
   if (!showWindow(GOGuiOrgan::ORGAN_DIALOG, NULL) && mp_controller) {
     registerWindow(
@@ -263,6 +285,32 @@ void GOGuiOrgan::ShowStops() {
       stopsWindow, // Otherwise GOStopsWindow::SyncState() wont be called
       stopsWindow);
   }
+}
+
+void GOGuiOrgan::ShowPlayScreen() {
+  // Any non-null data is necessary for calling GOPlayWindow::SyncState()
+  if (!showWindow(GOGuiOrgan::PLAY_SCREEN, this) && mp_controller)
+    registerWindow(
+      GOGuiOrgan::PLAY_SCREEN,
+      this,
+      new GOPlayWindow(
+        *this, *mp_controller, r_MidiSystem, m_PlayWindowSizeKeeper));
+}
+
+void GOGuiOrgan::SetPlayScreenOnly(bool isPlayScreenOnly) {
+  if (isPlayScreenOnly != m_IsPlayScreenOnly) {
+    if (isPlayScreenOnly) {
+      // Remember which panels are open and where
+      SyncState();
+      m_IsPlayScreenOnly = true;
+      CloseWindows(PANEL);
+    } else {
+      m_IsPlayScreenOnly = false;
+      ShowInitialPanels();
+    }
+  }
+  // Raise it above the panels
+  ShowPlayScreen();
 }
 
 void GOGuiOrgan::ShowMIDIEventDialog(
