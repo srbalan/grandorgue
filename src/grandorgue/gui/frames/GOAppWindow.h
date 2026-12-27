@@ -90,6 +90,9 @@ private:
   // Updates ReleseLength in the model, in the config, and in the control
   void UpdateReleaseLength(unsigned releaseLength);
   void UpdatePanelMenu();
+  /** Hides this window while an organ is shown on the Play screen only, and
+   * shows it otherwise */
+  void UpdateVisibility();
   void UpdateFavoritesMenu();
   void UpdateRecentMenu();
   void UpdateTemperamentMenu();
@@ -155,6 +158,7 @@ private:
   void OnMidiList(wxCommandEvent &event);
   void OnStops(wxCommandEvent &event);
   void OnPlayScreen(wxCommandEvent &event);
+  void OnPlayScreenOnly(wxCommandEvent &event);
 
   void OnAudioPanic(wxCommandEvent &event);
   void OnAudioMemset(wxCommandEvent &event);
@@ -207,8 +211,10 @@ private:
   void Open(const GOOrgan &organ);
 
   bool InstallOrganPackage(wxString name);
-  void LoadLastOrgan();
-  void LoadFirstOrgan();
+  /** @return whether there is an organ to load */
+  bool LoadLastOrgan();
+  /** @return whether there is an organ to load */
+  bool LoadFirstOrgan();
   void SendLoadOrgan(const GOOrgan &organ);
 
 public:
@@ -229,7 +235,13 @@ public:
 
   void DoSplash(bool timeout = true);
 
-  void SendLoadFile(wxString filename);
+  /**
+   * Installs the organ package if the file is a package. Then starts loading
+   * the organ
+   * @param filename the name of an organ definition file or an organ package
+   * @return whether there is an organ to load
+   */
+  bool SendLoadFile(wxString filename);
 
   virtual GOLogicalRect GetPosSize() const override;
   virtual void SetPosSize(const GOLogicalRect &rect) override;

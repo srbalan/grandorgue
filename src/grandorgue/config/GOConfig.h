@@ -209,6 +209,10 @@ public:
 
   GOSettingBool CheckForUpdatesAtStartup;
 
+  // Whether to hide the main window and the organ panels while an organ is
+  // loaded, so only the Play screen is visible
+  GOSettingBool IsToShowPlayScreenOnly;
+
   GOMidiDeviceConfigList m_MidiIn;
   GOMidiDeviceConfigList m_MidiOut;
 

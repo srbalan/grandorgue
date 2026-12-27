@@ -102,6 +102,7 @@ EVT_MENU(ID_ORGAN_EDIT, GOAppWindow::OnOrganSettings)
 EVT_MENU(ID_MIDI_LIST, GOAppWindow::OnMidiList)
 EVT_MENU(ID_STOPS, GOAppWindow::OnStops)
 EVT_MENU(ID_PLAY_SCREEN, GOAppWindow::OnPlayScreen)
+EVT_MENU(ID_PLAY_SCREEN_ONLY, GOAppWindow::OnPlayScreenOnly)
 EVT_MENU(ID_MIDI_MONITOR, GOAppWindow::OnMidiMonitor)
 EVT_MENU(ID_AUDIO_PANIC, GOAppWindow::OnAudioPanic)
 EVT_MENU(ID_AUDIO_MEMSET, GOAppWindow::OnAudioMemset)
@@ -533,8 +534,11 @@ void GOAppWindow::Init(const wxString &filename, bool isGuiOnly) {
   }
 
   m_IsGuiOnly = isGuiOnly;
-  Show(true);
+  // Otherwise this window is shown later, if there is no organ to show
+  if (!r_config.IsToShowPlayScreenOnly())
+    Show(true);
 
+  bool isLoading = false;
   SettingsReasons settingsReasons;
 
   r_SoundSystem.SetLogSoundErrorMessages(false);
@@ -573,20 +577,22 @@ void GOAppWindow::Init(const wxString &filename, bool isGuiOnly) {
   r_config.RemoveInvalidTmpOrgans();
 
   if (!filename.IsEmpty())
-    SendLoadFile(filename);
+    isLoading = SendLoadFile(filename);
   else
     switch (r_config.LoadLastFile()) {
     case GOInitialLoadType::LOAD_LAST_USED:
-      LoadLastOrgan();
+      isLoading = LoadLastOrgan();
       break;
 
     case GOInitialLoadType::LOAD_FIRST:
-      LoadFirstOrgan();
+      isLoading = LoadFirstOrgan();
       break;
 
     case GOInitialLoadType::LOAD_NONE:
       break;
     }
+  if (!isLoading)
+    UpdateVisibility();
 
   m_listener.SetCallback(this);
   GOCacheCleaner clean(r_config);
@@ -689,6 +695,20 @@ void GOAppWindow::LoadOrgan(const GOOrgan &organ, const wxString &cmb) {
     if (p_OrganController)
       p_OrganController->AddModificationListener(this);
     EnsureOrganStartedIfReady();
+    UpdateVisibility();
+  }
+}
+
+void GOAppWindow::UpdateVisibility() {
+  const bool isToShow
+    = !p_OrganController || !r_config.IsToShowPlayScreenOnly();
+
+  if (isToShow != IsShown()) {
+    if (isToShow && p_OrganController)
+      // The Play screen stays the active window
+      ShowWithoutActivating();
+    else
+      Show(isToShow);
   }
 }
 
@@ -726,6 +746,9 @@ void GOAppWindow::UpdatePanelMenu() {
   if (mp_organ) {
     m_panel_menu->AppendCheckItem(ID_PLAY_SCREEN, _("Play screen"))
       ->Check(mp_organ->IsPlayScreenOpen());
+    m_panel_menu
+      ->AppendCheckItem(ID_PLAY_SCREEN_ONLY, _("Hide all other windows"))
+      ->Check(mp_organ->IsPlayScreenOnly());
     m_panel_menu->AppendSeparator();
   }
 
@@ -874,6 +897,8 @@ void GOAppWindow::OnUpdateLoaded(wxUpdateUIEvent &event) {
     event.Check(mp_organ && mp_organ->WindowExists(GOGuiOrgan::STOPS, NULL));
   else if (event.GetId() == ID_PLAY_SCREEN)
     event.Check(mp_organ && mp_organ->IsPlayScreenOpen());
+  else if (event.GetId() == ID_PLAY_SCREEN_ONLY)
+    event.Check(mp_organ && mp_organ->IsPlayScreenOnly());
   else if (event.GetId() == ID_MIDI_LIST)
     event.Check(m_MidiMonitor);
 
@@ -1122,6 +1147,7 @@ void GOAppWindow::OnReload(wxCommandEvent &event) {
 void GOAppWindow::OnMenuClose(wxCommandEvent &event) {
   if (mp_organ)
     CloseOrgan(false);
+  UpdateVisibility();
 }
 
 bool GOAppWindow::CloseProgram(bool isForce) {
@@ -1314,6 +1340,18 @@ void GOAppWindow::OnStops(wxCommandEvent &event) {
 void GOAppWindow::OnPlayScreen(wxCommandEvent &event) {
   if (mp_organ)
     mp_organ->ShowPlayScreen();
+}
+
+void GOAppWindow::OnPlayScreenOnly(wxCommandEvent &event) {
+  if (mp_organ) {
+    const bool isPlayScreenOnly = !mp_organ->IsPlayScreenOnly();
+
+    r_config.IsToShowPlayScreenOnly(isPlayScreenOnly);
+    r_config.Flush();
+    // The Play screen is raised after that, so it stays above this window
+    UpdateVisibility();
+    mp_organ->SetPlayScreenOnly(isPlayScreenOnly);
+  }
 }
 
 void GOAppWindow::OnHelp(wxCommandEvent &event) {
@@ -1545,25 +1583,35 @@ bool GOAppWindow::InstallOrganPackage(wxString name) {
     return true;
 }
 
-void GOAppWindow::LoadLastOrgan() {
-  std::vector<const GOOrgan *> list = r_config.GetLRUOrganList();
-  if (list.size() > 0)
-    SendLoadOrgan(*list[0]);
+bool GOAppWindow::LoadLastOrgan() {
+  const std::vector<const GOOrgan *> mpOrgans = r_config.GetLRUOrganList();
+  const bool hasOrgan = !mpOrgans.empty();
+
+  if (hasOrgan)
+    SendLoadOrgan(*mpOrgans[0]);
+  return hasOrgan;
 }
 
-void GOAppWindow::LoadFirstOrgan() {
-  ptr_vector<GOOrgan> &list = r_config.GetOrganList();
-  if (list.size() > 0)
-    SendLoadOrgan(*list[0]);
+bool GOAppWindow::LoadFirstOrgan() {
+  const ptr_vector<GOOrgan> &moOrgans = r_config.GetOrganList();
+  const bool hasOrgan = moOrgans.size() > 0;
+
+  if (hasOrgan)
+    SendLoadOrgan(*moOrgans[0]);
+  return hasOrgan;
 }
 
-void GOAppWindow::SendLoadFile(wxString filename) {
-  wxFileName name = filename;
-  if (name.GetExt() == wxT("orgue")) {
-    if (InstallOrganPackage(filename))
-      LoadLastOrgan();
-  } else
+bool GOAppWindow::SendLoadFile(wxString filename) {
+  const wxFileName name = filename;
+  bool isLoading = false;
+
+  if (name.GetExt() == wxT("orgue"))
+    isLoading = InstallOrganPackage(filename) && LoadLastOrgan();
+  else {
     SendLoadOrgan(GOOrgan(filename));
+    isLoading = true;
+  }
+  return isLoading;
 }
 
 void GOAppWindow::SendLoadOrgan(const GOOrgan &organ) {

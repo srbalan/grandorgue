@@ -24,6 +24,7 @@ class GOSizeKeeper;
  */
 class GOPlayWindow : public wxFrame, public GODocumentView {
 private:
+  GOGuiOrgan &r_GuiOrgan;
   GOSizeKeeper &r_SizeKeeper;
   /** Owned by the frame as its child window */
   GOPlayCanvas *p_canvas;
@@ -33,6 +34,7 @@ private:
    * window has the focus, as it is done for the panels of the organ
    */
   void OnCharHook(wxKeyEvent &event);
+  /** Closes the window. If it is the only visible one, exits the program */
   void OnClose(wxCloseEvent &event);
 
 public:

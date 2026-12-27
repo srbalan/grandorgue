@@ -137,6 +137,10 @@ private:
    * LoadOrgan() opens it again. */
   bool m_IsPlayWindowToOpen = false;
 
+  /** Whether the panels of the organ are hidden, so only the Play screen is
+   * visible. InitialOpenWindow() of the panels keeps which of them were open */
+  bool m_IsPlayScreenOnly = false;
+
   /*
    * lifecycle-hook bodies, in Controller's OnLoad/BeforeSave/OnSave/OnClear
    * order, then CloseOrgan() (wraps the Clear chain, called from
@@ -158,6 +162,9 @@ private:
    * @param gain the gain in dB
    */
   void SyncGainSpin(int gain);
+
+  /** Opens the panels that were open when the state was saved last time */
+  void ShowInitialPanels();
 
   /**
    * Saves GUI-only data with no auto-save path of its own (currently just
@@ -283,6 +290,16 @@ public:
   void ShowStops();
   /** Opens the Play screen or raises it if it is already open */
   void ShowPlayScreen();
+
+  /** @return whether the Play screen is shown instead of the organ panels */
+  bool IsPlayScreenOnly() const { return m_IsPlayScreenOnly; }
+  /**
+   * Switches between the Play screen alone and the Play screen beside the
+   * panels of the organ. The panels that were open are opened again when they
+   * are allowed again.
+   * @param isPlayScreenOnly whether to hide the panels
+   */
+  void SetPlayScreenOnly(bool isPlayScreenOnly);
 
   /**
    * @param obj the MIDI object whose settings dialog to show

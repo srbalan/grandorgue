@@ -741,6 +741,16 @@ GrandOrgue provides additional panels. Some are predefined and contain fixed fun
             </para></listitem>
           </itemizedlist>
           <para>
+            <emphasis>Hide other windows</emphasis> leaves only the Play screen
+            visible: the main window and the panels of the organ are hidden.
+            GrandOrgue remembers it, so the next time only the Play screen
+            opens. In this mode closing the Play screen exits GrandOrgue.
+            <emphasis>Show other windows</emphasis> brings the main window with
+            its menus and the panels that were open back. The same is available
+            in the Panel menu as <emphasis>Hide all other windows</emphasis>.
+            If no organ is loaded, the main window is always visible.
+          </para>
+          <para>
             Right click on a stop, a coupler, a swell, a combination or the
             keyboard opens its MIDI settings.
           </para>

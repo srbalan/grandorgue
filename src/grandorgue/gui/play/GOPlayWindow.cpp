@@ -18,6 +18,7 @@
 
 #include "GOOrganController.h"
 #include "GOPlayCanvas.h"
+#include "go_ids.h"
 
 static const wxSize DEFAULT_CLIENT_SIZE(1280, 860);
 static const wxSize MIN_CLIENT_SIZE(760, 480);
@@ -30,6 +31,7 @@ GOPlayWindow::GOPlayWindow(
   : wxFrame(
     nullptr, wxID_ANY, wxString::Format(_("Play - %s"), organ.GetOrganName())),
     GODocumentView(&guiOrgan, this),
+    r_GuiOrgan(guiOrgan),
     r_SizeKeeper(sizeKeeper),
     p_canvas(new GOPlayCanvas(this, guiOrgan, organ, midiSystem)) {
   SetIcon(get_go_icon());
@@ -71,8 +73,16 @@ void GOPlayWindow::OnCharHook(wxKeyEvent &event) {
 }
 
 void GOPlayWindow::OnClose(wxCloseEvent &event) {
-  SyncState();
-  event.Skip();
+  if (event.CanVeto() && r_GuiOrgan.IsPlayScreenOnly()) {
+    // The main window asks for saving the changes and closes this window
+    wxCommandEvent exitEvent(wxEVT_MENU, ID_FILE_EXIT);
+
+    event.Veto();
+    wxTheApp->GetTopWindow()->GetEventHandler()->AddPendingEvent(exitEvent);
+  } else {
+    SyncState();
+    event.Skip();
+  }
 }
 
 void GOPlayWindow::SyncState() { r_SizeKeeper.CaptureSizeInfo(*this); }

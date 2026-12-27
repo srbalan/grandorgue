@@ -389,6 +389,7 @@ GOConfig::GOConfig(
       MIDI_PLAY_CHANNELS_PEDAL_LAST),
     CheckForUpdatesAtStartup(
       this, GENERAL, wxT("CheckForUpdatesAtStartup"), true),
+    IsToShowPlayScreenOnly(this, GENERAL, wxT("IsToShowPlayScreenOnly"), false),
     m_MidiIn(MIDI_IN),
     m_MidiOut(MIDI_OUT),
     MetronomeMeasure(this, wxT("Metronome"), wxT("Measure"), 0, 32, 4),

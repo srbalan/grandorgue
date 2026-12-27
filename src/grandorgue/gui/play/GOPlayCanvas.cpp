@@ -170,7 +170,7 @@ GOPlayCanvas::GOPlayCanvas(
   Bind(wxEVT_KEY_UP, &GOPlayCanvas::OnKeyUp, this);
 
   organ.RegisterControlChangedHandler(this);
-  UpdateDevices();
+  UpdateTexts();
   UpdateStatus();
   m_RefreshTimer.Start(REFRESH_INTERVAL_MS);
 }
@@ -268,6 +268,9 @@ void GOPlayCanvas::LayoutHeader(int width) {
   addButton(
     ItemType::SETTINGS,
     GetTextWidth(_("Settings"), TEXT_SIZE, false) + Scale(16));
+  addButton(
+    ItemType::OTHER_WINDOWS,
+    GetTextWidth(m_OtherWindowsText, TEXT_SIZE, false) + Scale(16));
   addButton(
     ItemType::VOLUME, GetTextWidth(_("Volume"), TEXT_SIZE, false) + Scale(210));
   addButton(ItemType::AUDIO_DEVICE, getDeviceWidth(m_AudioDeviceText));
@@ -1070,6 +1073,16 @@ void GOPlayCanvas::DrawItem(
       wxALIGN_RIGHT | wxALIGN_CENTRE_VERTICAL);
     DrawSlider(gc, GetSliderRect(item), position);
   } break;
+  case ItemType::OTHER_WINDOWS:
+    DrawTextLine(
+      gc,
+      m_OtherWindowsText,
+      item.m_rect,
+      TEXT_SIZE,
+      false,
+      deviceColour,
+      centre);
+    break;
   case ItemType::SETTINGS:
     DrawTextLine(
       gc, _("Settings"), item.m_rect, TEXT_SIZE, false, deviceColour, centre);
@@ -1306,7 +1319,7 @@ wxString GOPlayCanvas::GetToolTipText(const Item &item) const {
   return text;
 }
 
-bool GOPlayCanvas::UpdateDevices() {
+bool GOPlayCanvas::UpdateTexts() {
   wxString midiText;
   wxString audioText;
   wxString playedByText;
@@ -1350,15 +1363,20 @@ bool GOPlayCanvas::UpdateDevices() {
   else
     playedByText = _("No MIDI keyboard plays this manual yet.");
 
+  const wxString otherWindowsText = r_GuiOrgan.IsPlayScreenOnly()
+    ? _("Show other windows")
+    : _("Hide other windows");
   const bool hasActiveDevice = nActiveDevices > 0;
   const bool isChanged = midiText != m_MidiDeviceText
     || audioText != m_AudioDeviceText || playedByText != m_PlayedByText
-    || hasActiveDevice != m_HasActiveMidiDevice;
+    || hasActiveDevice != m_HasActiveMidiDevice
+    || otherWindowsText != m_OtherWindowsText;
 
   m_HasActiveMidiDevice = hasActiveDevice;
   m_MidiDeviceText = midiText;
   m_AudioDeviceText = audioText;
   m_PlayedByText = playedByText;
+  m_OtherWindowsText = otherWindowsText;
   return isChanged;
 }
 
@@ -1386,7 +1404,7 @@ void GOPlayCanvas::UpdateStatus() {
 void GOPlayCanvas::SetViewedDivision(unsigned divisionI) {
   if (divisionI != m_ViewedDivisionI) {
     m_ViewedDivisionI = divisionI;
-    UpdateDevices();
+    UpdateTexts();
     UpdateStatus();
     UpdateLayout();
   }
@@ -1396,11 +1414,15 @@ void GOPlayCanvas::SetViewedDivision(unsigned divisionI) {
  * actions
  */
 
-void GOPlayCanvas::OpenSettings(const wxString &pageName) {
-  wxCommandEvent event(wxEVT_MENU, ID_SETTINGS);
+void GOPlayCanvas::SendCommand(int commandId, const wxString &argument) {
+  wxCommandEvent event(wxEVT_MENU, commandId);
 
-  event.SetString(pageName);
+  event.SetString(argument);
   wxTheApp->GetTopWindow()->GetEventHandler()->AddPendingEvent(event);
+}
+
+void GOPlayCanvas::OpenSettings(const wxString &pageName) {
+  SendCommand(ID_SETTINGS, pageName);
 }
 
 void GOPlayCanvas::ApplyFix() {
@@ -1498,11 +1520,12 @@ void GOPlayCanvas::ActivateItem(const Item &item) {
   case ItemType::SETTINGS:
     OpenSettings(wxEmptyString);
     break;
-  case ItemType::PANIC: {
-    wxCommandEvent event(wxEVT_MENU, ID_AUDIO_PANIC);
-
-    wxTheApp->GetTopWindow()->GetEventHandler()->AddPendingEvent(event);
-  } break;
+  case ItemType::OTHER_WINDOWS:
+    SendCommand(ID_PLAY_SCREEN_ONLY);
+    break;
+  case ItemType::PANIC:
+    SendCommand(ID_AUDIO_PANIC);
+    break;
   case ItemType::FIX:
     ApplyFix();
     break;
@@ -1743,7 +1766,7 @@ void GOPlayCanvas::OnSize(wxSizeEvent &event) {
 void GOPlayCanvas::OnRefreshTimer(wxTimerEvent &event) {
   // A drag must not lose its item
   if (p_organ && m_DraggedItemI < 0) {
-    if (UpdateDevices())
+    if (UpdateTexts())
       UpdateLayout();
     UpdateStatus();
   }

@@ -35,6 +35,11 @@ private:
 protected:
   void SyncState();
   void CloseWindows();
+  /**
+   * Closes all the windows of one type
+   * @param type the type of the windows to close
+   */
+  void CloseWindows(WindowType type);
 
 public:
   GODocumentBase();

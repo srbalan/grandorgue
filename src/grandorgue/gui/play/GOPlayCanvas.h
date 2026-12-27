@@ -43,6 +43,7 @@ private:
       MIDI_DEVICE,
       AUDIO_DEVICE,
       VOLUME,
+      OTHER_WINDOWS,
       SETTINGS,
       PANIC,
       STATUS,
@@ -95,6 +96,8 @@ private:
   wxString m_MidiDeviceText;
   wxString m_AudioDeviceText;
   wxString m_PlayedByText;
+  /** The text of the button that hides or shows the other windows */
+  wxString m_OtherWindowsText;
 
   double m_scale = 1;
   wxRect m_HeaderRect;
@@ -215,10 +218,11 @@ private:
   wxRect GetSliderRect(const Item &item) const;
   wxString GetToolTipText(const Item &item) const;
 
-  /** Reads the names and the state of the MIDI and audio devices
+  /** Reads the texts of the header and of the keyboard: the names and the state
+   * of the MIDI and audio devices, and whether the other windows are hidden
    * @return whether something has been changed
    */
-  bool UpdateDevices();
+  bool UpdateTexts();
   /** Calculates the sound status and redraws it if it has been changed */
   void UpdateStatus();
   void SetViewedDivision(unsigned divisionI);
@@ -227,6 +231,8 @@ private:
    * actions
    */
 
+  /** Sends a menu command to the main window */
+  void SendCommand(int commandId, const wxString &argument = wxEmptyString);
   /** Opens the program settings on the page */
   void OpenSettings(const wxString &pageName);
   void ApplyFix();
